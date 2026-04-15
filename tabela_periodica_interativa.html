@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabela Periódica Interativa para os alunas alunos de Química Geral (PUCRS)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1d2433;
+      --muted: #5f6b85;
+      --border: #dbe1ef;
+      --accent: #3557d6;
+      --metal: #7ec8ff;
+      --nonmetal: #ffe36d;
+      --metalloid: #97d88a;
+      --noble: #ff8c8c;
+      --unknown: #d6dbe8;
+      --lanth: #f7c48b;
+      --act: #efb4a7;
+      --alkali: #8fd0ff;
+      --alkaline: #b2dcff;
+      --halogen: #ffe98d;
+      --transition: #a9d8ff;
+      --post: #d3efff;
+      --marker: #2f855a;
+      --shadow: 0 10px 28px rgba(16, 24, 40, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #f9fbff 0%, #eef3ff 100%);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    .sub {
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .toolbar button, .toolbar select {
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .toolbar button.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(820px, 1fr) 360px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .board, .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .board {
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    .table {
+      display: grid;
+      grid-template-columns: repeat(18, 72px);
+      grid-auto-rows: 72px;
+      gap: 6px;
+      min-width: 1360px;
+      position: relative;
+    }
+
+    .group-label, .period-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .group-label {
+      height: 28px;
+      font-weight: 600;
+    }
+
+    .period-label {
+      width: 28px;
+      font-weight: 600;
+    }
+
+    .element {
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 16px;
+      padding: 6px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .element:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    }
+
+    .element.selected {
+      outline: 3px solid #2d5bff;
+      outline-offset: 1px;
+    }
+
+    .num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.8;
+    }
+
+    .symbol {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1;
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .name {
+      font-size: 0.63rem;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mass {
+      font-size: 0.62rem;
+      text-align: center;
+      opacity: 0.8;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      background: #fafbff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 10px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .panel {
+      padding: 18px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+    }
+
+    .muted { color: var(--muted); }
+
+    .big-symbol {
+      width: 100%;
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+      margin: 12px 0 16px;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .big-symbol .n {
+      font-size: 0.95rem;
+      opacity: 0.85;
+      font-weight: 700;
+    }
+
+    .big-symbol .s {
+      font-size: 3rem;
+      font-weight: 900;
+      line-height: 1;
+      margin: 8px 0;
+    }
+
+    .big-symbol .nm {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .grid-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .info-card {
+      border: 1px solid var(--border);
+      background: #fafbff;
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .info-card .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .info-card .value {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .compare {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .compare h3, .quiz h3 { margin: 0 0 10px; }
+
+    .compare-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .compare-result, .quiz-box {
+      border: 1px solid var(--border);
+      background: #fafbff;
+      border-radius: 16px;
+      padding: 12px;
+      line-height: 1.5;
+    }
+
+    .quiz {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .quiz button {
+      margin-top: 8px;
+      width: 100%;
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .quiz button:hover {
+      border-color: var(--accent);
+    }
+
+    .foot {
+      margin-top: 10px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .lanth-label, .act-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      background: #fcfdff;
+    }
+
+    @media (max-width: 1180px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Tabela Periódica Interativa</h1>
+      <div class="sub">
+        Explore os elementos por <strong>classificação</strong>, <strong>família</strong> e <strong>tendências periódicas</strong>. Clique em qualquer elemento para ver suas informações e use o comparador para discutir em aula.
+      </div>
+      <div class="toolbar" id="toolbar">
+        <button class="active" data-mode="category">Classificação</button>
+        <button data-mode="block">Blocos</button>
+        <button data-mode="radius">Raio atômico</button>
+        <button data-mode="ionization">Energia de ionização</button>
+        <button data-mode="electronegativity">Eletronegatividade</button>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="board">
+        <div class="table" id="table"></div>
+        <div class="legend" id="legend"></div>
+        <div class="foot">Sugestão didática: peça aos alunos que prevejam a tendência antes de trocar o modo de visualização.</div>
+      </div>
+
+      <aside class="panel">
+        <h2 id="panelTitle">Selecione um elemento</h2>
+        <div class="muted" id="panelSubtitle">Clique em um quadrado da tabela para abrir o painel.</div>
+        <div class="big-symbol" id="bigSymbol" style="display:none"></div>
+        <div class="grid-info" id="infoGrid"></div>
+
+        <div class="compare">
+          <h3>Comparar elementos</h3>
+          <div class="compare-controls">
+            <select id="compareA"></select>
+            <select id="compareB"></select>
+          </div>
+          <div class="compare-result" id="compareResult">Escolha dois elementos para comparar raio, energia de ionização e eletronegatividade.</div>
+        </div>
+
+        <div class="quiz">
+          <h3>Mini desafio</h3>
+          <div class="quiz-box" id="quizQuestion"></div>
+          <div id="quizOptions"></div>
+          <div class="foot" id="quizFeedback"></div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    const elements = [
+      {n:1,s:'H',name:'Hidrogênio',mass:'1,008',group:1,period:1,row:1,col:1,category:'nonmetal',block:'s',radius:53,ionization:1312,electronegativity:2.20,valence:'1',config:'1s¹'},
+      {n:2,s:'He',name:'Hélio',mass:'4,003',group:18,period:1,row:1,col:18,category:'noble',block:'s',radius:31,ionization:2372,electronegativity:null,valence:'2',config:'1s²'},
+      {n:3,s:'Li',name:'Lítio',mass:'6,94',group:1,period:2,row:2,col:1,category:'alkali',block:'s',radius:167,ionization:520,electronegativity:0.98,valence:'1',config:'[He]2s¹'},
+      {n:4,s:'Be',name:'Berílio',mass:'9,012',group:2,period:2,row:2,col:2,category:'alkaline',block:'s',radius:112,ionization:900,electronegativity:1.57,valence:'2',config:'[He]2s²'},
+      {n:5,s:'B',name:'Boro',mass:'10,81',group:13,period:2,row:2,col:13,category:'metalloid',block:'p',radius:87,ionization:801,electronegativity:2.04,valence:'3',config:'[He]2s²2p¹'},
+      {n:6,s:'C',name:'Carbono',mass:'12,011',group:14,period:2,row:2,col:14,category:'nonmetal',block:'p',radius:67,ionization:1087,electronegativity:2.55,valence:'4',config:'[He]2s²2p²'},
+      {n:7,s:'N',name:'Nitrogênio',mass:'14,007',group:15,period:2,row:2,col:15,category:'nonmetal',block:'p',radius:56,ionization:1402,electronegativity:3.04,valence:'5',config:'[He]2s²2p³'},
+      {n:8,s:'O',name:'Oxigênio',mass:'15,999',group:16,period:2,row:2,col:16,category:'nonmetal',block:'p',radius:48,ionization:1314,electronegativity:3.44,valence:'6',config:'[He]2s²2p⁴'},
+      {n:9,s:'F',name:'Flúor',mass:'18,998',group:17,period:2,row:2,col:17,category:'halogen',block:'p',radius:42,ionization:1681,electronegativity:3.98,valence:'7',config:'[He]2s²2p⁵'},
+      {n:10,s:'Ne',name:'Neônio',mass:'20,180',group:18,period:2,row:2,col:18,category:'noble',block:'p',radius:38,ionization:2081,electronegativity:null,valence:'8',config:'[He]2s²2p⁶'},
+      {n:11,s:'Na',name:'Sódio',mass:'22,990',group:1,period:3,row:3,col:1,category:'alkali',block:'s',radius:190,ionization:496,electronegativity:0.93,valence:'1',config:'[Ne]3s¹'},
+      {n:12,s:'Mg',name:'Magnésio',mass:'24,305',group:2,period:3,row:3,col:2,category:'alkaline',block:'s',radius:145,ionization:738,electronegativity:1.31,valence:'2',config:'[Ne]3s²'},
+      {n:13,s:'Al',name:'Alumínio',mass:'26,982',group:13,period:3,row:3,col:13,category:'post',block:'p',radius:118,ionization:578,electronegativity:1.61,valence:'3',config:'[Ne]3s²3p¹'},
+      {n:14,s:'Si',name:'Silício',mass:'28,085',group:14,period:3,row:3,col:14,category:'metalloid',block:'p',radius:111,ionization:787,electronegativity:1.90,valence:'4',config:'[Ne]3s²3p²'},
+      {n:15,s:'P',name:'Fósforo',mass:'30,974',group:15,period:3,row:3,col:15,category:'nonmetal',block:'p',radius:98,ionization:1012,electronegativity:2.19,valence:'5',config:'[Ne]3s²3p³'},
+      {n:16,s:'S',name:'Enxofre',mass:'32,06',group:16,period:3,row:3,col:16,category:'nonmetal',block:'p',radius:88,ionization:1000,electronegativity:2.58,valence:'6',config:'[Ne]3s²3p⁴'},
+      {n:17,s:'Cl',name:'Cloro',mass:'35,45',group:17,period:3,row:3,col:17,category:'halogen',block:'p',radius:79,ionization:1251,electronegativity:3.16,valence:'7',config:'[Ne]3s²3p⁵'},
+      {n:18,s:'Ar',name:'Argônio',mass:'39,948',group:18,period:3,row:3,col:18,category:'noble',block:'p',radius:71,ionization:1521,electronegativity:null,valence:'8',config:'[Ne]3s²3p⁶'},
+      {n:19,s:'K',name:'Potássio',mass:'39,098',group:1,period:4,row:4,col:1,category:'alkali',block:'s',radius:243,ionization:419,electronegativity:0.82,valence:'1',config:'[Ar]4s¹'},
+      {n:20,s:'Ca',name:'Cálcio',mass:'40,078',group:2,period:4,row:4,col:2,category:'alkaline',block:'s',radius:194,ionization:590,electronegativity:1.00,valence:'2',config:'[Ar]4s²'},
+      {n:21,s:'Sc',name:'Escândio',mass:'44,956',group:3,period:4,row:4,col:3,category:'transition',block:'d',radius:184,ionization:633,electronegativity:1.36,valence:'3',config:'[Ar]3d¹4s²'},
+      {n:22,s:'Ti',name:'Titânio',mass:'47,867',group:4,period:4,row:4,col:4,category:'transition',block:'d',radius:176,ionization:659,electronegativity:1.54,valence:'4',config:'[Ar]3d²4s²'},
+      {n:23,s:'V',name:'Vanádio',mass:'50,942',group:5,period:4,row:4,col:5,category:'transition',block:'d',radius:171,ionization:651,electronegativity:1.63,valence:'5',config:'[Ar]3d³4s²'},
+      {n:24,s:'Cr',name:'Cromo',mass:'51,996',group:6,period:4,row:4,col:6,category:'transition',block:'d',radius:166,ionization:653,electronegativity:1.66,valence:'6',config:'[Ar]3d⁵4s¹'},
+      {n:25,s:'Mn',name:'Manganês',mass:'54,938',group:7,period:4,row:4,col:7,category:'transition',block:'d',radius:161,ionization:717,electronegativity:1.55,valence:'7',config:'[Ar]3d⁵4s²'},
+      {n:26,s:'Fe',name:'Ferro',mass:'55,845',group:8,period:4,row:4,col:8,category:'transition',block:'d',radius:156,ionization:763,electronegativity:1.83,valence:'2–3',config:'[Ar]3d⁶4s²'},
+      {n:27,s:'Co',name:'Cobalto',mass:'58,933',group:9,period:4,row:4,col:9,category:'transition',block:'d',radius:152,ionization:760,electronegativity:1.88,valence:'2–3',config:'[Ar]3d⁷4s²'},
+      {n:28,s:'Ni',name:'Níquel',mass:'58,693',group:10,period:4,row:4,col:10,category:'transition',block:'d',radius:149,ionization:737,electronegativity:1.91,valence:'2',config:'[Ar]3d⁸4s²'},
+      {n:29,s:'Cu',name:'Cobre',mass:'63,546',group:11,period:4,row:4,col:11,category:'transition',block:'d',radius:145,ionization:746,electronegativity:1.90,valence:'1–2',config:'[Ar]3d¹⁰4s¹'},
+      {n:30,s:'Zn',name:'Zinco',mass:'65,38',group:12,period:4,row:4,col:12,category:'transition',block:'d',radius:142,ionization:906,electronegativity:1.65,valence:'2',config:'[Ar]3d¹⁰4s²'},
+      {n:31,s:'Ga',name:'Gálio',mass:'69,723',group:13,period:4,row:4,col:13,category:'post',block:'p',radius:136,ionization:579,electronegativity:1.81,valence:'3',config:'[Ar]3d¹⁰4s²4p¹'},
+      {n:32,s:'Ge',name:'Germânio',mass:'72,630',group:14,period:4,row:4,col:14,category:'metalloid',block:'p',radius:125,ionization:762,electronegativity:2.01,valence:'4',config:'[Ar]3d¹⁰4s²4p²'},
+      {n:33,s:'As',name:'Arsênio',mass:'74,922',group:15,period:4,row:4,col:15,category:'metalloid',block:'p',radius:114,ionization:947,electronegativity:2.18,valence:'5',config:'[Ar]3d¹⁰4s²4p³'},
+      {n:34,s:'Se',name:'Selênio',mass:'78,971',group:16,period:4,row:4,col:16,category:'nonmetal',block:'p',radius:103,ionization:941,electronegativity:2.55,valence:'6',config:'[Ar]3d¹⁰4s²4p⁴'},
+      {n:35,s:'Br',name:'Bromo',mass:'79,904',group:17,period:4,row:4,col:17,category:'halogen',block:'p',radius:94,ionization:1140,electronegativity:2.96,valence:'7',config:'[Ar]3d¹⁰4s²4p⁵'},
+      {n:36,s:'Kr',name:'Criptônio',mass:'83,798',group:18,period:4,row:4,col:18,category:'noble',block:'p',radius:88,ionization:1351,electronegativity:3.00,valence:'8',config:'[Ar]3d¹⁰4s²4p⁶'},
+      {n:37,s:'Rb',name:'Rubídio',mass:'85,468',group:1,period:5,row:5,col:1,category:'alkali',block:'s',radius:265,ionization:403,electronegativity:0.82,valence:'1',config:'[Kr]5s¹'},
+      {n:38,s:'Sr',name:'Estrôncio',mass:'87,62',group:2,period:5,row:5,col:2,category:'alkaline',block:'s',radius:219,ionization:549,electronegativity:0.95,valence:'2',config:'[Kr]5s²'},
+      {n:39,s:'Y',name:'Ítrio',mass:'88,906',group:3,period:5,row:5,col:3,category:'transition',block:'d',radius:212,ionization:600,electronegativity:1.22,valence:'3',config:'[Kr]4d¹5s²'},
+      {n:40,s:'Zr',name:'Zircônio',mass:'91,224',group:4,period:5,row:5,col:4,category:'transition',block:'d',radius:206,ionization:640,electronegativity:1.33,valence:'4',config:'[Kr]4d²5s²'},
+      {n:41,s:'Nb',name:'Nióbio',mass:'92,906',group:5,period:5,row:5,col:5,category:'transition',block:'d',radius:198,ionization:652,electronegativity:1.60,valence:'5',config:'[Kr]4d⁴5s¹'},
+      {n:42,s:'Mo',name:'Molibdênio',mass:'95,95',group:6,period:5,row:5,col:6,category:'transition',block:'d',radius:190,ionization:684,electronegativity:2.16,valence:'6',config:'[Kr]4d⁵5s¹'},
+      {n:43,s:'Tc',name:'Tecnécio',mass:'[98]',group:7,period:5,row:5,col:7,category:'transition',block:'d',radius:183,ionization:702,electronegativity:1.90,valence:'7',config:'[Kr]4d⁵5s²'},
+      {n:44,s:'Ru',name:'Rutênio',mass:'101,07',group:8,period:5,row:5,col:8,category:'transition',block:'d',radius:178,ionization:710,electronegativity:2.20,valence:'3–4',config:'[Kr]4d⁷5s¹'},
+      {n:45,s:'Rh',name:'Ródio',mass:'102,91',group:9,period:5,row:5,col:9,category:'transition',block:'d',radius:173,ionization:720,electronegativity:2.28,valence:'3',config:'[Kr]4d⁸5s¹'},
+      {n:46,s:'Pd',name:'Paládio',mass:'106,42',group:10,period:5,row:5,col:10,category:'transition',block:'d',radius:169,ionization:804,electronegativity:2.20,valence:'2–4',config:'[Kr]4d¹⁰'},
+      {n:47,s:'Ag',name:'Prata',mass:'107,87',group:11,period:5,row:5,col:11,category:'transition',block:'d',radius:165,ionization:731,electronegativity:1.93,valence:'1',config:'[Kr]4d¹⁰5s¹'},
+      {n:48,s:'Cd',name:'Cádmio',mass:'112,41',group:12,period:5,row:5,col:12,category:'transition',block:'d',radius:161,ionization:868,electronegativity:1.69,valence:'2',config:'[Kr]4d¹⁰5s²'},
+      {n:49,s:'In',name:'Índio',mass:'114,82',group:13,period:5,row:5,col:13,category:'post',block:'p',radius:156,ionization:558,electronegativity:1.78,valence:'3',config:'[Kr]4d¹⁰5s²5p¹'},
+      {n:50,s:'Sn',name:'Estanho',mass:'118,71',group:14,period:5,row:5,col:14,category:'post',block:'p',radius:145,ionization:709,electronegativity:1.96,valence:'2–4',config:'[Kr]4d¹⁰5s²5p²'},
+      {n:51,s:'Sb',name:'Antimônio',mass:'121,76',group:15,period:5,row:5,col:15,category:'metalloid',block:'p',radius:133,ionization:834,electronegativity:2.05,valence:'3–5',config:'[Kr]4d¹⁰5s²5p³'},
+      {n:52,s:'Te',name:'Telúrio',mass:'127,60',group:16,period:5,row:5,col:16,category:'metalloid',block:'p',radius:123,ionization:869,electronegativity:2.10,valence:'6',config:'[Kr]4d¹⁰5s²5p⁴'},
+      {n:53,s:'I',name:'Iodo',mass:'126,90',group:17,period:5,row:5,col:17,category:'halogen',block:'p',radius:115,ionization:1008,electronegativity:2.66,valence:'7',config:'[Kr]4d¹⁰5s²5p⁵'},
+      {n:54,s:'Xe',name:'Xenônio',mass:'131,29',group:18,period:5,row:5,col:18,category:'noble',block:'p',radius:108,ionization:1170,electronegativity:2.60,valence:'8',config:'[Kr]4d¹⁰5s²5p⁶'},
+      {n:55,s:'Cs',name:'Césio',mass:'132,91',group:1,period:6,row:6,col:1,category:'alkali',block:'s',radius:298,ionization:376,electronegativity:0.79,valence:'1',config:'[Xe]6s¹'},
+      {n:56,s:'Ba',name:'Bário',mass:'137,33',group:2,period:6,row:6,col:2,category:'alkaline',block:'s',radius:253,ionization:503,electronegativity:0.89,valence:'2',config:'[Xe]6s²'},
+      {n:57,s:'La',name:'Lantânio',mass:'138,91',group:3,period:6,row:8,col:4,category:'lanth',block:'f',radius:195,ionization:538,electronegativity:1.10,valence:'3',config:'[Xe]5d¹6s²'},
+      {n:58,s:'Ce',name:'Cério',mass:'140,12',group:null,period:6,row:8,col:5,category:'lanth',block:'f',radius:185,ionization:534,electronegativity:1.12,valence:'3–4',config:'[Xe]4f¹5d¹6s²'},
+      {n:59,s:'Pr',name:'Praseodímio',mass:'140,91',group:null,period:6,row:8,col:6,category:'lanth',block:'f',radius:247,ionization:527,electronegativity:1.13,valence:'3',config:'[Xe]4f³6s²'},
+      {n:60,s:'Nd',name:'Neodímio',mass:'144,24',group:null,period:6,row:8,col:7,category:'lanth',block:'f',radius:206,ionization:533,electronegativity:1.14,valence:'3',config:'[Xe]4f⁴6s²'},
+      {n:61,s:'Pm',name:'Promécio',mass:'[145]',group:null,period:6,row:8,col:8,category:'lanth',block:'f',radius:205,ionization:540,electronegativity:1.13,valence:'3',config:'[Xe]4f⁵6s²'},
+      {n:62,s:'Sm',name:'Samário',mass:'150,36',group:null,period:6,row:8,col:9,category:'lanth',block:'f',radius:238,ionization:545,electronegativity:1.17,valence:'2–3',config:'[Xe]4f⁶6s²'},
+      {n:63,s:'Eu',name:'Európio',mass:'151,96',group:null,period:6,row:8,col:10,category:'lanth',block:'f',radius:231,ionization:547,electronegativity:1.20,valence:'2–3',config:'[Xe]4f⁷6s²'},
+      {n:64,s:'Gd',name:'Gadolínio',mass:'157,25',group:null,period:6,row:8,col:11,category:'lanth',block:'f',radius:233,ionization:593,electronegativity:1.20,valence:'3',config:'[Xe]4f⁷5d¹6s²'},
+      {n:65,s:'Tb',name:'Térbio',mass:'158,93',group:null,period:6,row:8,col:12,category:'lanth',block:'f',radius:225,ionization:566,electronegativity:1.10,valence:'3–4',config:'[Xe]4f⁹6s²'},
+      {n:66,s:'Dy',name:'Disprósio',mass:'162,50',group:null,period:6,row:8,col:13,category:'lanth',block:'f',radius:228,ionization:573,electronegativity:1.22,valence:'3',config:'[Xe]4f¹⁰6s²'},
+      {n:67,s:'Ho',name:'Hólmio',mass:'164,93',group:null,period:6,row:8,col:14,category:'lanth',block:'f',radius:226,ionization:581,electronegativity:1.23,valence:'3',config:'[Xe]4f¹¹6s²'},
+      {n:68,s:'Er',name:'Érbio',mass:'167,26',group:null,period:6,row:8,col:15,category:'lanth',block:'f',radius:226,ionization:589,electronegativity:1.24,valence:'3',config:'[Xe]4f¹²6s²'},
+      {n:69,s:'Tm',name:'Túlio',mass:'168,93',group:null,period:6,row:8,col:16,category:'lanth',block:'f',radius:222,ionization:597,electronegativity:1.25,valence:'2–3',config:'[Xe]4f¹³6s²'},
+      {n:70,s:'Yb',name:'Itérbio',mass:'173,05',group:null,period:6,row:8,col:17,category:'lanth',block:'f',radius:222,ionization:603,electronegativity:1.10,valence:'2–3',config:'[Xe]4f¹⁴6s²'},
+      {n:71,s:'Lu',name:'Lutécio',mass:'174,97',group:3,period:6,row:8,col:18,category:'lanth',block:'f',radius:217,ionization:524,electronegativity:1.27,valence:'3',config:'[Xe]4f¹⁴5d¹6s²'},
+      {n:72,s:'Hf',name:'Háfnio',mass:'178,49',group:4,period:6,row:6,col:4,category:'transition',block:'d',radius:208,ionization:659,electronegativity:1.30,valence:'4',config:'[Xe]4f¹⁴5d²6s²'},
+      {n:73,s:'Ta',name:'Tântalo',mass:'180,95',group:5,period:6,row:6,col:5,category:'transition',block:'d',radius:200,ionization:761,electronegativity:1.50,valence:'5',config:'[Xe]4f¹⁴5d³6s²'},
+      {n:74,s:'W',name:'Tungstênio',mass:'183,84',group:6,period:6,row:6,col:6,category:'transition',block:'d',radius:193,ionization:770,electronegativity:2.36,valence:'6',config:'[Xe]4f¹⁴5d⁴6s²'},
+      {n:75,s:'Re',name:'Rênio',mass:'186,21',group:7,period:6,row:6,col:7,category:'transition',block:'d',radius:188,ionization:760,electronegativity:1.90,valence:'7',config:'[Xe]4f¹⁴5d⁵6s²'},
+      {n:76,s:'Os',name:'Ósmio',mass:'190,23',group:8,period:6,row:6,col:8,category:'transition',block:'d',radius:185,ionization:840,electronegativity:2.20,valence:'4–8',config:'[Xe]4f¹⁴5d⁶6s²'},
+      {n:77,s:'Ir',name:'Irídio',mass:'192,22',group:9,period:6,row:6,col:9,category:'transition',block:'d',radius:180,ionization:880,electronegativity:2.20,valence:'3–4',config:'[Xe]4f¹⁴5d⁷6s²'},
+      {n:78,s:'Pt',name:'Platina',mass:'195,08',group:10,period:6,row:6,col:10,category:'transition',block:'d',radius:177,ionization:870,electronegativity:2.28,valence:'2–4',config:'[Xe]4f¹⁴5d⁹6s¹'},
+      {n:79,s:'Au',name:'Ouro',mass:'196,97',group:11,period:6,row:6,col:11,category:'transition',block:'d',radius:174,ionization:890,electronegativity:2.54,valence:'1–3',config:'[Xe]4f¹⁴5d¹⁰6s¹'},
+      {n:80,s:'Hg',name:'Mercúrio',mass:'200,59',group:12,period:6,row:6,col:12,category:'transition',block:'d',radius:171,ionization:1007,electronegativity:2.00,valence:'1–2',config:'[Xe]4f¹⁴5d¹⁰6s²'},
+      {n:81,s:'Tl',name:'Tálio',mass:'204,38',group:13,period:6,row:6,col:13,category:'post',block:'p',radius:156,ionization:589,electronegativity:1.62,valence:'1–3',config:'[Xe]4f¹⁴5d¹⁰6s²6p¹'},
+      {n:82,s:'Pb',name:'Chumbo',mass:'207,2',group:14,period:6,row:6,col:14,category:'post',block:'p',radius:154,ionization:716,electronegativity:2.33,valence:'2–4',config:'[Xe]4f¹⁴5d¹⁰6s²6p²'},
+      {n:83,s:'Bi',name:'Bismuto',mass:'208,98',group:15,period:6,row:6,col:15,category:'post',block:'p',radius:143,ionization:703,electronegativity:2.02,valence:'3–5',config:'[Xe]4f¹⁴5d¹⁰6s²6p³'},
+      {n:84,s:'Po',name:'Polônio',mass:'[209]',group:16,period:6,row:6,col:16,category:'post',block:'p',radius:135,ionization:812,electronegativity:2.00,valence:'2–4',config:'[Xe]4f¹⁴5d¹⁰6s²6p⁴'},
+      {n:85,s:'At',name:'Astato',mass:'[210]',group:17,period:6,row:6,col:17,category:'halogen',block:'p',radius:127,ionization:890,electronegativity:2.20,valence:'7',config:'[Xe]4f¹⁴5d¹⁰6s²6p⁵'},
+      {n:86,s:'Rn',name:'Radônio',mass:'[222]',group:18,period:6,row:6,col:18,category:'noble',block:'p',radius:120,ionization:1037,electronegativity:null,valence:'8',config:'[Xe]4f¹⁴5d¹⁰6s²6p⁶'},
+      {n:87,s:'Fr',name:'Frâncio',mass:'[223]',group:1,period:7,row:7,col:1,category:'alkali',block:'s',radius:348,ionization:380,electronegativity:0.70,valence:'1',config:'[Rn]7s¹'},
+      {n:88,s:'Ra',name:'Rádio',mass:'[226]',group:2,period:7,row:7,col:2,category:'alkaline',block:'s',radius:283,ionization:509,electronegativity:0.90,valence:'2',config:'[Rn]7s²'},
+      {n:89,s:'Ac',name:'Actínio',mass:'[227]',group:3,period:7,row:9,col:4,category:'act',block:'f',radius:195,ionization:499,electronegativity:1.10,valence:'3',config:'[Rn]6d¹7s²'},
+      {n:90,s:'Th',name:'Tório',mass:'232,04',group:null,period:7,row:9,col:5,category:'act',block:'f',radius:180,ionization:587,electronegativity:1.30,valence:'4',config:'[Rn]6d²7s²'},
+      {n:91,s:'Pa',name:'Protactínio',mass:'231,04',group:null,period:7,row:9,col:6,category:'act',block:'f',radius:180,ionization:568,electronegativity:1.50,valence:'5',config:'[Rn]5f²6d¹7s²'},
+      {n:92,s:'U',name:'Urânio',mass:'238,03',group:null,period:7,row:9,col:7,category:'act',block:'f',radius:175,ionization:598,electronegativity:1.38,valence:'6',config:'[Rn]5f³6d¹7s²'},
+      {n:93,s:'Np',name:'Netúnio',mass:'[237]',group:null,period:7,row:9,col:8,category:'act',block:'f',radius:175,ionization:605,electronegativity:1.36,valence:'5',config:'[Rn]5f⁴6d¹7s²'},
+      {n:94,s:'Pu',name:'Plutônio',mass:'[244]',group:null,period:7,row:9,col:9,category:'act',block:'f',radius:175,ionization:585,electronegativity:1.28,valence:'4–6',config:'[Rn]5f⁶7s²'},
+      {n:95,s:'Am',name:'Amerício',mass:'[243]',group:null,period:7,row:9,col:10,category:'act',block:'f',radius:175,ionization:578,electronegativity:1.13,valence:'3',config:'[Rn]5f⁷7s²'},
+      {n:96,s:'Cm',name:'Cúrio',mass:'[247]',group:null,period:7,row:9,col:11,category:'act',block:'f',radius:174,ionization:581,electronegativity:1.28,valence:'3',config:'[Rn]5f⁷6d¹7s²'},
+      {n:97,s:'Bk',name:'Berquélio',mass:'[247]',group:null,period:7,row:9,col:12,category:'act',block:'f',radius:170,ionization:601,electronegativity:1.30,valence:'3–4',config:'[Rn]5f⁹7s²'},
+      {n:98,s:'Cf',name:'Califórnio',mass:'[251]',group:null,period:7,row:9,col:13,category:'act',block:'f',radius:170,ionization:608,electronegativity:1.30,valence:'3',config:'[Rn]5f¹⁰7s²'},
+      {n:99,s:'Es',name:'Einstênio',mass:'[252]',group:null,period:7,row:9,col:14,category:'act',block:'f',radius:170,ionization:619,electronegativity:1.30,valence:'3',config:'[Rn]5f¹¹7s²'},
+      {n:100,s:'Fm',name:'Férmio',mass:'[257]',group:null,period:7,row:9,col:15,category:'act',block:'f',radius:170,ionization:627,electronegativity:1.30,valence:'3',config:'[Rn]5f¹²7s²'},
+      {n:101,s:'Md',name:'Mendelévio',mass:'[258]',group:null,period:7,row:9,col:16,category:'act',block:'f',radius:170,ionization:635,electronegativity:1.30,valence:'3',config:'[Rn]5f¹³7s²'},
+      {n:102,s:'No',name:'Nobélio',mass:'[259]',group:null,period:7,row:9,col:17,category:'act',block:'f',radius:170,ionization:642,electronegativity:1.30,valence:'2–3',config:'[Rn]5f¹⁴7s²'},
+      {n:103,s:'Lr',name:'Laurêncio',mass:'[266]',group:3,period:7,row:9,col:18,category:'act',block:'f',radius:161,ionization:470,electronegativity:1.30,valence:'3',config:'[Rn]5f¹⁴7s²7p¹'},
+      {n:104,s:'Rf',name:'Rutherfórdio',mass:'[267]',group:4,period:7,row:7,col:4,category:'transition',block:'d',radius:157,ionization:null,electronegativity:null,valence:'4',config:'[Rn]5f¹⁴6d²7s²'},
+      {n:105,s:'Db',name:'Dúbnio',mass:'[268]',group:5,period:7,row:7,col:5,category:'transition',block:'d',radius:149,ionization:null,electronegativity:null,valence:'5',config:'[Rn]5f¹⁴6d³7s²'},
+      {n:106,s:'Sg',name:'Seabórgio',mass:'[269]',group:6,period:7,row:7,col:6,category:'transition',block:'d',radius:143,ionization:null,electronegativity:null,valence:'6',config:'[Rn]5f¹⁴6d⁴7s²'},
+      {n:107,s:'Bh',name:'Bóhrio',mass:'[270]',group:7,period:7,row:7,col:7,category:'transition',block:'d',radius:141,ionization:null,electronegativity:null,valence:'7',config:'[Rn]5f¹⁴6d⁵7s²'},
+      {n:108,s:'Hs',name:'Hássio',mass:'[269]',group:8,period:7,row:7,col:8,category:'transition',block:'d',radius:134,ionization:null,electronegativity:null,valence:'8',config:'[Rn]5f¹⁴6d⁶7s²'},
+      {n:109,s:'Mt',name:'Meitnério',mass:'[278]',group:9,period:7,row:7,col:9,category:'transition',block:'d',radius:129,ionization:null,electronegativity:null,valence:'?',config:'[Rn]5f¹⁴6d⁷7s²'},
+      {n:110,s:'Ds',name:'Darmstádio',mass:'[281]',group:10,period:7,row:7,col:10,category:'transition',block:'d',radius:128,ionization:null,electronegativity:null,valence:'?',config:'[Rn]5f¹⁴6d⁹7s¹'},
+      {n:111,s:'Rg',name:'Roentgênio',mass:'[282]',group:11,period:7,row:7,col:11,category:'transition',block:'d',radius:121,ionization:null,electronegativity:null,valence:'?',config:'[Rn]5f¹⁴6d¹⁰7s¹'},
+      {n:112,s:'Cn',name:'Copernício',mass:'[285]',group:12,period:7,row:7,col:12,category:'transition',block:'d',radius:122,ionization:null,electronegativity:null,valence:'2',config:'[Rn]5f¹⁴6d¹⁰7s²'},
+      {n:113,s:'Nh',name:'Nihônio',mass:'[286]',group:13,period:7,row:7,col:13,category:'post',block:'p',radius:136,ionization:null,electronegativity:null,valence:'1–3',config:'[Rn]5f¹⁴6d¹⁰7s²7p¹'},
+      {n:114,s:'Fl',name:'Fleróvio',mass:'[289]',group:14,period:7,row:7,col:14,category:'post',block:'p',radius:143,ionization:null,electronegativity:null,valence:'2–4',config:'[Rn]5f¹⁴6d¹⁰7s²7p²'},
+      {n:115,s:'Mc',name:'Moscóvio',mass:'[290]',group:15,period:7,row:7,col:15,category:'post',block:'p',radius:162,ionization:null,electronegativity:null,valence:'1–3',config:'[Rn]5f¹⁴6d¹⁰7s²7p³'},
+      {n:116,s:'Lv',name:'Livermório',mass:'[293]',group:16,period:7,row:7,col:16,category:'post',block:'p',radius:175,ionization:null,electronegativity:null,valence:'2',config:'[Rn]5f¹⁴6d¹⁰7s²7p⁴'},
+      {n:117,s:'Ts',name:'Tenessino',mass:'[294]',group:17,period:7,row:7,col:17,category:'halogen',block:'p',radius:165,ionization:null,electronegativity:null,valence:'7',config:'[Rn]5f¹⁴6d¹⁰7s²7p⁵'},
+      {n:118,s:'Og',name:'Oganessônio',mass:'[294]',group:18,period:7,row:7,col:18,category:'noble',block:'p',radius:157,ionization:null,electronegativity:null,valence:'8',config:'[Rn]5f¹⁴6d¹⁰7s²7p⁶'}
+    ];
+
+    const modeButtons = [...document.querySelectorAll('[data-mode]')];
+    const table = document.getElementById('table');
+    const legend = document.getElementById('legend');
+    const panelTitle = document.getElementById('panelTitle');
+    const panelSubtitle = document.getElementById('panelSubtitle');
+    const bigSymbol = document.getElementById('bigSymbol');
+    const infoGrid = document.getElementById('infoGrid');
+    const compareA = document.getElementById('compareA');
+    const compareB = document.getElementById('compareB');
+    const compareResult = document.getElementById('compareResult');
+    const quizQuestion = document.getElementById('quizQuestion');
+    const quizOptions = document.getElementById('quizOptions');
+    const quizFeedback = document.getElementById('quizFeedback');
+
+    let currentMode = 'category';
+    let selected = elements.find(e => e.s === 'Na');
+
+    const categoryLabels = {
+      alkali: 'Metal alcalino',
+      alkaline: 'Metal alcalino-terroso',
+      transition: 'Metal de transição',
+      post: 'Metal pós-transição',
+      metalloid: 'Semimetal',
+      nonmetal: 'Ametal',
+      halogen: 'Halogênio',
+      noble: 'Gás nobre',
+      lanth: 'Lantanídeo',
+      act: 'Actinídeo'
+    };
+
+    const colors = {
+      alkali: 'var(--alkali)',
+      alkaline: 'var(--alkaline)',
+      transition: 'var(--transition)',
+      post: 'var(--post)',
+      metalloid: 'var(--metalloid)',
+      nonmetal: 'var(--nonmetal)',
+      halogen: 'var(--halogen)',
+      noble: 'var(--noble)',
+      lanth: 'var(--lanth)',
+      act: 'var(--act)',
+      s: '#9ad4ff',
+      p: '#ffe39b',
+      d: '#b8dcff',
+      f: '#f7c79e'
+    };
+
+    const quizzes = [
+      {
+        q: 'Qual elemento tende a apresentar maior eletronegatividade?',
+        options: ['Na', 'Cl', 'K'],
+        answer: 'Cl',
+        explain: 'O cloro está mais à direita e acima na tabela em relação a Na e K, o que aumenta a eletronegatividade.'
+      },
+      {
+        q: 'Em uma família, o raio atômico geralmente:',
+        options: ['diminui de cima para baixo', 'aumenta de cima para baixo', 'permanece constante'],
+        answer: 'aumenta de cima para baixo',
+        explain: 'Ao descer na família, cresce o número de camadas eletrônicas.'
+      },
+      {
+        q: 'Qual elemento do período 2 tende a perder elétrons mais facilmente?',
+        options: ['Li', 'F', 'Ne'],
+        answer: 'Li',
+        explain: 'O lítio tem menor energia de ionização no período 2 entre essas opções.'
+      }
+    ];
+
+    function getColor(el) {
+      if (currentMode === 'category') return colors[el.category] || 'var(--unknown)';
+      if (currentMode === 'block') return colors[el.block] || 'var(--unknown)';
+      if (currentMode === 'radius') return scaleColor(el.radius, 31, 348, '198, 230, 255', '26, 86, 219');
+      if (currentMode === 'ionization') return scaleColor(el.ionization, 376, 2372, '255, 228, 181', '239, 68, 68');
+      if (currentMode === 'electronegativity') return scaleColor(el.electronegativity, 0.7, 3.98, '255, 241, 176', '34, 197, 94', true);
+      return 'var(--unknown)';
+    }
+
+    function scaleColor(value, min, max, low, high, allowNull = false) {
+      if ((value === null || value === undefined) && allowNull) return 'var(--unknown)';
+      if (value === null || value === undefined) return 'var(--unknown)';
+      const t = Math.max(0, Math.min(1, (value - min) / (max - min)));
+      const [r1,g1,b1] = low.split(',').map(v => +v.trim());
+      const [r2,g2,b2] = high.split(',').map(v => +v.trim());
+      const r = Math.round(r1 + (r2-r1)*t);
+      const g = Math.round(g1 + (g2-g1)*t);
+      const b = Math.round(b1 + (b2-b1)*t);
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function buildTable() {
+      table.innerHTML = '';
+
+      for (let i = 1; i <= 18; i++) {
+        const lab = document.createElement('div');
+        lab.className = 'group-label';
+        lab.textContent = i;
+        lab.style.gridColumn = i;
+        lab.style.gridRow = 0;
+      }
+
+      const periods = ['1','2','3','4','5','6','7','Ln','An'];
+      periods.forEach((p, idx) => {
+        const lab = document.createElement('div');
+        lab.className = 'period-label';
+        lab.textContent = p;
+      });
+
+      const fillerLn = document.createElement('div');
+      fillerLn.className = 'lanth-label';
+      fillerLn.textContent = 'Lantanídeos';
+      fillerLn.style.gridColumn = '1 / span 3';
+      fillerLn.style.gridRow = 8;
+      table.appendChild(fillerLn);
+
+      const fillerAn = document.createElement('div');
+      fillerAn.className = 'act-label';
+      fillerAn.textContent = 'Actinídeos';
+      fillerAn.style.gridColumn = '1 / span 3';
+      fillerAn.style.gridRow = 9;
+      table.appendChild(fillerAn);
+
+      elements.forEach(el => {
+        const card = document.createElement('div');
+        card.className = 'element';
+        if (selected && selected.n === el.n) card.classList.add('selected');
+        card.style.gridColumn = el.col;
+        card.style.gridRow = el.row;
+        card.style.background = getColor(el);
+        card.innerHTML = `
+          <div class="num">${el.n}</div>
+          <div class="symbol">${el.s}</div>
+          <div class="name">${el.name}</div>
+          <div class="mass">${el.mass}</div>
+        `;
+        card.addEventListener('click', () => {
+          selected = el;
+          buildTable();
+          renderPanel();
+        });
+        table.appendChild(card);
+      });
+
+      renderLegend();
+    }
+
+    function renderLegend() {
+      const items = [];
+      if (currentMode === 'category') {
+        items.push(
+          ['Metal alcalino', colors.alkali],
+          ['Alcalino-terroso', colors.alkaline],
+          ['Metal de transição', colors.transition],
+          ['Pós-transição', colors.post],
+          ['Semimetal', colors.metalloid],
+          ['Ametal', colors.nonmetal],
+          ['Halogênio', colors.halogen],
+          ['Gás nobre', colors.noble],
+          ['Lantanídeo', colors.lanth],
+          ['Actinídeo', colors.act]
+        );
+      } else if (currentMode === 'block') {
+        items.push(['Bloco s', colors.s], ['Bloco p', colors.p], ['Bloco d', colors.d], ['Bloco f', colors.f]);
+      } else if (currentMode === 'radius') {
+        items.push(['Menor raio', 'rgb(198,230,255)'], ['Maior raio', 'rgb(26,86,219)']);
+      } else if (currentMode === 'ionization') {
+        items.push(['Menor E.I.', 'rgb(255,228,181)'], ['Maior E.I.', 'rgb(239,68,68)']);
+      } else if (currentMode === 'electronegativity') {
+        items.push(['Menor eletronegatividade', 'rgb(255,241,176)'], ['Maior eletronegatividade', 'rgb(34,197,94)'], ['Sem dado / não aplicável', 'var(--unknown)']);
+      }
+      legend.innerHTML = items.map(([label, color]) => `<span class="tag"><span class="dot" style="background:${color}"></span>${label}</span>`).join('');
+    }
+
+    function renderPanel() {
+      if (!selected) return;
+      panelTitle.textContent = `${selected.name} (${selected.s})`;
+      panelSubtitle.textContent = `${categoryLabels[selected.category] || 'Elemento químico'} · Período ${selected.period}${selected.group ? ` · Grupo ${selected.group}` : ''}`;
+      bigSymbol.style.display = 'block';
+      bigSymbol.style.background = getColor(selected);
+      bigSymbol.innerHTML = `
+        <div class="n">Número atômico ${selected.n}</div>
+        <div class="s">${selected.s}</div>
+        <div class="nm">${selected.name}</div>
+        <div class="muted">Massa atômica: ${selected.mass}</div>
+      `;
+      const data = [
+        ['Grupo', selected.group ?? '—'],
+        ['Período', selected.period],
+        ['Bloco', selected.block],
+        ['Valência', selected.valence],
+        ['Configuração', selected.config],
+        ['Classificação', categoryLabels[selected.category] || '—'],
+        ['Raio atômico', selected.radius ? `${selected.radius} pm` : '—'],
+        ['1ª ionização', selected.ionization ? `${selected.ionization} kJ/mol` : '—'],
+        ['Eletronegatividade', selected.electronegativity ?? '—'],
+        ['Tendência', trendSentence(selected)]
+      ];
+      infoGrid.innerHTML = data.map(([label, value]) => `
+        <div class="info-card">
+          <div class="label">${label}</div>
+          <div class="value">${value}</div>
+        </div>
+      `).join('');
+    }
+
+    function trendSentence(el) {
+      if (['alkali','alkaline'].includes(el.category)) return 'Maior tendência a perder elétrons';
+      if (['nonmetal','halogen'].includes(el.category)) return 'Maior tendência a ganhar ou compartilhar elétrons';
+      if (el.category === 'noble') return 'Baixa reatividade em condições usuais';
+      if (el.category === 'metalloid') return 'Comportamento intermediário';
+      return 'Depende do estado de oxidação e do contexto químico';
+    }
+
+    function fillCompare() {
+      const opts = elements.map(el => `<option value="${el.s}">${el.s} — ${el.name}</option>`).join('');
+      compareA.innerHTML = opts;
+      compareB.innerHTML = opts;
+      compareA.value = 'Na';
+      compareB.value = 'Cl';
+      compareA.addEventListener('change', renderCompare);
+      compareB.addEventListener('change', renderCompare);
+      renderCompare();
+    }
+
+    function renderCompare() {
+      const a = elements.find(e => e.s === compareA.value);
+      const b = elements.find(e => e.s === compareB.value);
+      if (!a || !b) return;
+      const lines = [];
+      lines.push(`<strong>${a.s}</strong> e <strong>${b.s}</strong>:`);
+      lines.push(compareMetric(a, b, 'radius', 'raio atômico', 'maior tamanho atômico'));
+      lines.push(compareMetric(a, b, 'ionization', 'energia de ionização', 'maior dificuldade para perder elétron'));
+      lines.push(compareMetric(a, b, 'electronegativity', 'eletronegatividade', 'maior tendência a atrair elétrons'));
+      lines.push(`<em>Leitura pedagógica:</em> ${teachingLine(a, b)}`);
+      compareResult.innerHTML = lines.join('<br>');
+    }
+
+    function compareMetric(a, b, key, label, meaning) {
+      if (a[key] == null || b[key] == null) return `Não há dados suficientes para comparar ${label}.`;
+      if (a[key] === b[key]) return `${a.s} e ${b.s} têm ${label} semelhante.`;
+      const winner = a[key] > b[key] ? a : b;
+      return `${winner.s} apresenta <strong>maior ${label}</strong>, indicando ${meaning}.`;
+    }
+
+    function teachingLine(a, b) {
+      if (a.group && b.group && a.group === b.group) {
+        return 'Como estão na mesma família, a comparação ajuda a discutir o efeito do número de camadas eletrônicas.';
+      }
+      if (a.period === b.period) {
+        return 'Como estão no mesmo período, a comparação destaca o aumento da atração núcleo-elétron da esquerda para a direita.';
+      }
+      return 'A comparação mistura posição na tabela, categoria química e configuração eletrônica.';
+    }
+
+    function renderQuiz() {
+      const q = quizzes[Math.floor(Math.random() * quizzes.length)];
+      quizQuestion.innerHTML = q.q;
+      quizOptions.innerHTML = '';
+      quizFeedback.textContent = '';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (opt === q.answer) {
+            quizFeedback.innerHTML = `✅ Correto. ${q.explain}`;
+          } else {
+            quizFeedback.innerHTML = `❌ Ainda não. Resposta esperada: ${q.answer}. ${q.explain}`;
+          }
+        });
+        quizOptions.appendChild(btn);
+      });
+    }
+
+    modeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.dataset.mode;
+        modeButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        buildTable();
+        renderPanel();
+      });
+    });
+
+    buildTable();
+    renderPanel();
+    fillCompare();
+    renderQuiz();
+  </script>
+</body>
+</html>
